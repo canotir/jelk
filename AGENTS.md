@@ -9,6 +9,7 @@ The registry and the client tools are in the repository `canotir/jelk-repo`.
 
 ## Structure
 - `skill/jelk/SKILL.md` – the skill text. It carries the line `Skill version: X.Y.Z`.
+- `artifact/index.html` – the jelk store page. It reads `jelk/state` from its database. It has no network access.
 - `docs/` – user documentation.
 
 ## Hardware

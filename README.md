@@ -15,17 +15,18 @@ Status: private. Only the owner and invited contacts use it.
 1. Get read access to `canotir/jelk` and `canotir/jelk-repo` from the owner.
 2. Connect GitHub to claude.ai.
 3. Add the skill: open `skill/jelk/SKILL.md` and save it as a skill named `jelk` in claude.ai.
+4. Run `/jelk store`. jelk installs the store page from the package `jelk`.
 
 ## Use
 
 | Command | Action |
 |---|---|
+| `/jelk` or `/jelk store` | Update the jelk store page (installed packages, versions, updates, catalog). |
 | `/jelk search <words>` | Search names and descriptions. |
 | `/jelk info <name>` | Show versions, kinds, capabilities, flags and revocations. |
 | `/jelk install <name>[@<version>]` | Install the parts that you approve. |
 | `/jelk list` | Show installed packages. This command changes nothing. |
-| `/jelk update [<name>]` | Update the copies that you select. |
-| `/jelk update-self` | Update the jelk skill. |
+| `/jelk update [<name>]` | Update the copies that you select. `/jelk update jelk` updates jelk. |
 
 The chat needs a shell, git access to GitHub, and the artifact and skill tools.
 

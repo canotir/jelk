@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="jelk-package" content="jelk@0.1.0">
+<title>jelk store</title>
+<!--
+  jelk store 0.1.0: shows the jelk packages that are installed and the packages of the registry.
+  The jelk skill writes the document jelk/state into the database of this page on each /jelk command.
+  The page only reads. It has no network access and loads no external code.
+  This content was generated with AI support (Claude, Anthropic) and subsequently checked and, where necessary,
+  revised by a human. Examine it before use. License: MIT.
+-->
+<style>
+/*
+VOICE: an engineering parts catalog. Exact, calm, dense.
+IDEA: a datasheet rack: each package is a datasheet card with a part number (name@version).
+PICTURE: the installed rack itself: cards with version gauges (installed vs newest).
+COLOUR and TYPE: cobalt title strip, white, black, pale blue zones; system sans and mono for versions.
+LAYOUT: title strip, tab row, a grid of package cards that stacks below 600px.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ebf5);--muted:light-dark(#4a5268,#9aa3bd);
+--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#cdd6f5,#27304d);--cobalt:#1240e0;--cobalt-ink:#ffffff;
+--ok:light-dark(#0a7a3d,#4ade80);--warn:light-dark(#9a5b00,#fbbf24);--bad:light-dark(#b42318,#f87171)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.strip{background:var(--cobalt);color:var(--cobalt-ink);padding:22px max(5vw,16px) 18px}
+.strip h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.01em}
+.strip p{margin:6px 0 0;opacity:.9;font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:13px;opacity:.95}
+.band{padding:20px max(5vw,16px) 40px;max-width:1240px;margin:0 auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);
+background:var(--zone);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible,.copy:focus-visible,input:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.search{width:100%;max-width:420px;min-height:44px;font:inherit;font-size:16px;padding:0 14px;border-radius:10px;
+border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.card header{background:var(--zone);padding:14px 16px;border-bottom:1px solid var(--line)}
+.card h2{margin:0;font-size:20px;line-height:1.2;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.card h2 .mono{font-size:14px;color:var(--muted);font-weight:500}
+.desc{margin:6px 0 0;color:var(--muted);font-size:15px}
+.body{padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.chip.ok{color:var(--ok);border-color:currentColor}.chip.warn{color:var(--warn);border-color:currentColor}
+.chip.bad{color:var(--bad);border-color:currentColor}
+.copies{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.copies li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 10px;
+border-radius:10px;background:var(--zone)}
+.copies .t{font-weight:600;overflow-wrap:anywhere}.copies .t a{color:inherit}
+.copies .v{font-size:13px;color:var(--muted);grid-column:1/-1}
+.gauge{height:6px;border-radius:3px;background:var(--line);grid-column:1/-1;overflow:hidden}
+.gauge i{display:block;height:100%;background:var(--ok)}
+.gauge.old i{background:var(--warn)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.copy{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--ink);
+background:transparent;color:var(--ink);cursor:pointer}
+.copy.primary{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:14px;background:var(--zone);max-width:720px}
+.empty h2{margin:0 0 6px;font-size:20px}
+.flags{font-size:13px;color:var(--warn);margin:0;padding-left:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);
+padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="strip">
+  <h1>jelk store</h1>
+  <p>Packages for Claude: pages and skills from the jelk registry.</p>
+  <div class="meta"><span id="m-updated">Not updated yet</span><span id="m-commit"></span><span id="m-count"></span></div>
+</div>
+<main class="band">
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-installed" aria-selected="true">Installed</button>
+    <button role="tab" id="tab-updates" aria-selected="false">Updates</button>
+    <button role="tab" id="tab-store" aria-selected="false">Store</button>
+  </div>
+  <input class="search" id="q" type="search" placeholder="Search packages" aria-label="Search packages">
+  <div id="view"></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const STATE_PATH = 'jelk/state';
+const CONNECT_TIMEOUT_MS = 10000;
+const SUPPORTED_SCHEMA = 1;
+let state = null, tab = 'installed', status = 'connecting';
+
+const $ = id => document.getElementById(id);
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else n.setAttribute(k, v);
+  }
+  for (const k of kids) if (k) n.append(k);
+  return n;
+}
+const str = v => (typeof v === 'string' ? v : '');
+const arr = v => (Array.isArray(v) ? v : []);
+function semverKey(v) {
+  const m = /^(\d+)\.(\d+)\.(\d+)/.exec(str(v));
+  return m ? [+m[1], +m[2], +m[3]] : null;
+}
+function gaugeShare(installed, newest) {
+  const a = semverKey(installed), b = semverKey(newest);
+  if (!a || !b) return 0;
+  const score = x => x[0] * 1e6 + x[1] * 1e3 + x[2];
+  return Math.max(0.08, Math.min(1, score(a) / Math.max(1, score(b))));
+}
+function toast(text) {
+  const t = $('toast'); t.textContent = text; t.classList.add('on');
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('on'), 2200);
+}
+async function copyCommand(cmd) {
+  try { await navigator.clipboard.writeText(cmd); toast('Copied: ' + cmd + ' — paste it into the chat'); }
+  catch (e) { toast('Copy is not available here. Type: ' + cmd); }
+}
+function commandButton(label, cmd, primary) {
+  const b = el('button', { class: 'copy' + (primary ? ' primary' : ''), type: 'button', text: label, title: cmd });
+  b.addEventListener('click', () => copyCommand(cmd));
+  return b;
+}
+const SAFE_NAME = /^[a-z][a-z0-9-]{1,39}$/;
+function stateChip(copy) {
+  if (copy.revoked) return el('span', { class: 'chip bad', text: 'revoked' });
+  if (copy.updateAvailable) return el('span', { class: 'chip warn', text: 'update available' });
+  if (copy.state === 'unchanged') return el('span', { class: 'chip ok', text: 'up to date' });
+  return el('span', { class: 'chip warn', text: str(copy.state) || 'unknown' });
+}
+function copyItem(copy, newest) {
+  const title = str(copy.title) || '(no title)';
+  const url = str(copy.url);
+  const t = el('span', { class: 't' });
+  if (copy.kind === 'artifact' && url.startsWith('https://claude.ai/artifact/')) {
+    t.append(el('a', { href: url, target: '_blank', rel: 'noopener', text: title }));
+  } else t.textContent = title;
+  const version = str(copy.version) || 'version unknown';
+  const gauge = el('div', { class: 'gauge' + (copy.updateAvailable ? ' old' : '') }, el('i'));
+  gauge.firstChild.style.width = (gaugeShare(copy.version, newest) * 100).toFixed(0) + '%';
+  return el('li', {}, t, stateChip(copy),
+    el('span', { class: 'v mono', text: (copy.kind === 'skill' ? 'skill · ' : 'page · ') + version + (newest ? '  →  newest ' + newest : '') }),
+    gauge);
+}
+function card(pkg) {
+  const name = str(pkg.name), newest = str(pkg.newest);
+  const installed = arr(pkg.installed);
+  const head = el('header', {},
+    el('h2', {}, document.createTextNode(name), el('span', { class: 'mono', text: newest ? '@' + newest : 'no release' })),
+    el('p', { class: 'desc', text: str(pkg.description) }));
+  const facts = el('div', { class: 'facts' });
+  for (const k of arr(pkg.kinds)) facts.append(el('span', { class: 'chip', text: k === 'artifact' ? 'page' : str(k) }));
+  if (pkg.license) facts.append(el('span', { class: 'chip', text: str(pkg.license) }));
+  if (pkg.owner) facts.append(el('span', { class: 'chip', text: 'by ' + str(pkg.owner) }));
+  const body = el('div', { class: 'body' }, facts);
+  if (str(pkg.newestNote)) body.append(el('p', { class: 'desc', text: str(pkg.newestNote) }));
+  const flags = arr(pkg.flags).map(str).filter(Boolean);
+  if (flags.length) {
+    const ul = el('ul', { class: 'flags' });
+    for (const f of flags) ul.append(el('li', { text: f }));
+    body.append(ul);
+  }
+  if (installed.length) {
+    const ul = el('ul', { class: 'copies' });
+    for (const c of installed) ul.append(copyItem(c, newest));
+    body.append(ul);
+  }
+  const actions = el('div', { class: 'actions' });
+  if (SAFE_NAME.test(name)) {
+    if (installed.some(c => c.updateAvailable)) actions.append(commandButton('Copy update command', '/jelk update ' + name, true));
+    if (newest) actions.append(commandButton(installed.length ? 'Copy install command (new copy)' : 'Copy install command',
+      '/jelk install ' + name, !installed.length));
+    actions.append(commandButton('Copy info command', '/jelk info ' + name, false));
+  }
+  body.append(actions);
+  return el('article', { class: 'card' }, head, body);
+}
+function emptyBox(title, text) {
+  return el('div', { class: 'empty' }, el('h2', { text: title }), el('p', { text }));
+}
+function render() {
+  for (const id of ['installed', 'updates', 'store']) $('tab-' + id).setAttribute('aria-selected', String(tab === id));
+  const view = $('view'); view.replaceChildren();
+  if (!state) {
+    view.append(status === 'offline'
+      ? emptyBox('No data connection', 'Open this page in claude.ai to see your packages. The jelk skill fills it when you run /jelk list.')
+      : status === 'empty'
+        ? emptyBox('No data yet', 'Run /jelk list in a chat. The jelk skill then writes your packages to this page.')
+        : emptyBox('Loading…', 'Connecting to the page database.'));
+    return;
+  }
+  const q = $('q').value.trim().toLowerCase();
+  let pkgs = arr(state.packages).filter(p => p && typeof p === 'object');
+  if (q) pkgs = pkgs.filter(p => (str(p.name) + ' ' + str(p.description)).toLowerCase().includes(q));
+  if (tab === 'installed') pkgs = pkgs.filter(p => arr(p.installed).length);
+  if (tab === 'updates') pkgs = pkgs.filter(p => arr(p.installed).some(c => c.updateAvailable || c.revoked));
+  if (!pkgs.length) {
+    view.append(tab === 'updates' ? emptyBox('Everything is up to date', 'No installed copy has a newer version.')
+      : tab === 'installed' ? emptyBox('Nothing installed yet', 'Open the Store tab and copy an install command.')
+      : emptyBox('No packages found', 'Change the search text.'));
+    return;
+  }
+  const grid = el('div', { class: 'grid' });
+  for (const p of pkgs) grid.append(card(p));
+  view.append(grid);
+}
+function showMeta() {
+  const all = arr(state && state.packages);
+  const copies = all.reduce((n, p) => n + arr(p && p.installed).length, 0);
+  const updates = all.reduce((n, p) => n + arr(p && p.installed).filter(c => c.updateAvailable).length, 0);
+  const when = str(state && state.updatedUtc);
+  $('m-updated').textContent = when ? 'Updated ' + when.replace('T', ' ').replace('Z', ' UTC') : 'Not updated yet';
+  const commit = str(state && state.registryCommit);
+  $('m-commit').textContent = /^[0-9a-f]{40}$/.test(commit) ? 'Registry ' + commit.slice(0, 7) : '';
+  $('m-count').textContent = all.length ? `${all.length} packages · ${copies} installed · ${updates} updates` : '';
+  $('tab-updates').textContent = updates ? `Updates (${updates})` : 'Updates';
+}
+for (const id of ['installed', 'updates', 'store']) $('tab-' + id).addEventListener('click', () => { tab = id; render(); });
+$('q').addEventListener('input', render);
+render();
+
+(async () => {
+  const timer = setTimeout(() => { if (status === 'connecting') { status = 'offline'; render(); } }, CONNECT_TIMEOUT_MS);
+  // window.claude can appear after the first script run: wait for it, with the same time limit.
+  const started_ms = Date.now();
+  while (!(window.claude && typeof window.claude.use === 'function') && Date.now() - started_ms < CONNECT_TIMEOUT_MS) {
+    await new Promise(r => setTimeout(r, 100));
+  }
+  let db = null;
+  try { db = window.claude && typeof window.claude.use === 'function' ? await window.claude.use('db') : null; }
+  catch (e) { db = null; }
+  if (!db) { clearTimeout(timer); status = 'offline'; render(); return; }
+  db.doc(STATE_PATH).onSnapshot(snap => {
+    clearTimeout(timer);
+    const data = snap.exists ? snap.data() : null;
+    if (data && data.schema === SUPPORTED_SCHEMA) { state = data; status = 'ready'; }
+    else { state = null; status = 'empty'; }
+    showMeta(); render();
+  }, () => { clearTimeout(timer); status = 'offline'; render(); });
+})();
+}
+</script>
+</body>
+</html>
