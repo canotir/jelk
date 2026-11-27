@@ -8,6 +8,7 @@ The registry and the client tools are in the repository `canotir/jelk-repo`.
 
 ## Structure
 - `skill/SKILL.md`: the jelk skill. It carries the line `Skill version: X.Y.Z`.
+- `jelk.json`: the jelk manifest. jelk is a normal jelk package and an example for other packages.
 - `artifact/index.html`: the jelk page. It reads the document `jelk/state` from its database. The skill writes this document at the end of each `/jelk` command.
 - `docs/live-tests.md`: the results of the live tests.
 - `docs/images/`: screenshots for the README (sample data).
@@ -40,7 +41,8 @@ The version number is in these locations. Change all of them for each release.
 | File | Location | Example |
 |------|----------|---------|
 | `artifact/index.html` | `<meta name="jelk-package" content="jelk@…">` in `<head>` (line 6) | `content="jelk@0.1.0"` |
-| `skill/SKILL.md` | Line `Skill version: …` | `Skill version: 0.1.0` |
+| `jelk.json` | Field `version` | `"version": "0.1.0"` |
+| `skill/SKILL.md` | Lines `Skill version: …` and `Jelk-package: jelk@…` | `Jelk-package: jelk@0.1.0` |
 | `CHANGELOG.md` | New heading at the top | `## 0.1.0 – 2026-11-27` |
 
 Procedure:
@@ -49,7 +51,7 @@ Procedure:
 2. Make sure that the commands in `skill/SKILL.md` and the command table in `README.md` agree.
 3. Commit. Get approval, then push.
 4. The owner creates the release and the tag on GitHub. The git proxy of Claude sessions blocks tag pushes.
-5. Add a new version entry of the package `jelk` to `canotir/jelk-repo` (`registry/packages/jelk/`). Pin the release commit.
+5. In `canotir/jelk-repo`, make the entry: `python3 tools/jelk_entry.py --repo https://github.com/canotir/jelk --tag vX.Y.Z --allow-reserved --out registry/packages`.
 
 ## Deviations
 - This repository has no GLOBAL_AGENTS.md and no separate AGENTS.md. All agent rules are in this file, as in the Mini Code repository (owner decision 2026-11-27).

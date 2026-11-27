@@ -6,6 +6,7 @@ description: "Install, list, update and search jelk packages (pages and skills f
 # jelk
 
 Skill version: 0.1.0
+Jelk-package: jelk@0.1.0
 
 jelk installs packages from the jelk registry `canotir/jelk-repo`. A package has a page part (an artifact), a skill part, or both.
 The registry pins each version by commit and the SHA-256 hash of each file. The package `jelk` contains this skill and the jelk page (an overview of installed and available packages).
