@@ -15,7 +15,8 @@ The registry and the client tools are in the repository `canotir/jelk-repo`.
 None.
 
 ## Commands
-- Check the skill text: `python3 <jelk-repo>/tools/jelk_check.py --skill skill/jelk/SKILL.md`
+- Check the size: `wc -c skill/jelk/SKILL.md` (limit 20 480 bytes).
+- Live tests: `docs/live-tests.md`.
 
 ## Tools
 - Markdown only. The skill runs the Python tools of `canotir/jelk-repo`.
