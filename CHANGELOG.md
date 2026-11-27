@@ -4,6 +4,8 @@ All dates are ISO 8601 (UTC). Newest version at the top.
 
 ## Unreleased
 
+- Keep all agent rules in `CLAUDE.md`, as in the Mini Code repository. Remove `GLOBAL_AGENTS.md` and `AGENTS.md`.
+
 - Show edited copies as "up to date" (version based). An update asks before it replaces an edited page file.
 
 - Add screenshots of the jelk page to the README (sample data).
@@ -15,4 +17,4 @@ All dates are ISO 8601 (UTC). Newest version at the top.
 - Apply the clean-review findings: argument validation, wrapper command file, `--registry` ancestor check, own artifacts only.
 - Add the live test record (`docs/live-tests.md`).
 - Record the demo store test in `docs/live-tests.md`.
-- Add the repository files (README, AGENTS, CLAUDE, NOTICE, CHANGELOG, GLOBAL_AGENTS).
+- Add the repository files (README, CLAUDE, NOTICE, CHANGELOG).
