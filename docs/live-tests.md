@@ -48,7 +48,7 @@ Registry: local copy of `jelk-repo`; package `jelk` from the local commit (test 
 | 1 | `fetch jelk@0.1.0`, `publish_files` with label `jelk:jelk@0.1.0`, `declare_capabilities` (`db`) | OK. `list_files` `sha256` = entry hash. |
 | 2 | Detection of the owner's pages: `list_files` and, without a hash match, the first 8 lines (meta tag) | "Mini Code Editor" = `mini-code@0.6.0` unchanged. Five renamed Mini Code copies: locally modified. "mini-spice demo" (`mini-spice@0.2.0`): not in registry. |
 | 3 | Skill detection by digest in `~/.claude/skills` | The saved `/mini-code` skill = `mini-code@0.6.0` unchanged, although its bytes differ from the source (quotes, last newline). |
-| 4 | `store-state`, then `db_write` `set` `jelk/state` | Version 1 written (3.5 KB). |
+| 4 | `page-state`, then `db_write` `set` `jelk/state` | Version 1 written (3.5 KB). |
 | 5 | Render with a database mock (Chrome, Playwright): 1200 px light, 1200 px dark, 380 px | No script errors, no network requests, no horizontal scroll. Without a database: "No data connection" after 10 s. |
 | 6 | Update: republish to the same slug, `mode: replace` | New hash = entry hash. The database document and the `db` declaration stay. |
 
