@@ -4,21 +4,12 @@ All dates are ISO 8601 (UTC). Newest version at the top.
 
 ## Unreleased
 
-- Move the skill to `skill/SKILL.md` (jelk package convention).
+First version (0.1.0).
 
-- Add a one-prompt installer at the top of the README. It installs the skill and the jelk page from the verified package.
-
-- Keep all agent rules in `CLAUDE.md`, as in the Mini Code repository. Remove `GLOBAL_AGENTS.md` and `AGENTS.md`.
-
-- Show edited copies as "up to date" (version based). An update asks before it replaces an edited page file.
-
-- Add screenshots of the jelk page to the README (sample data).
-- Remove artifact links from `docs/live-tests.md`.
-- Add the jelk page (`artifact/index.html`). The skill writes `jelk/state` into its database on each command.
-- Redesign the jelk page: light layout, icons for page, skill and automation, GitHub links, installed copies in a fold-out list.
-- Change the skill for the demo: `/jelk` updates the jelk page, self-update through the package `jelk`, skill detection by digest.
-- Add the jelk skill 0.1.0 (`skill/jelk/SKILL.md`): search, info, install, list, update, update-self.
-- Apply the clean-review findings: argument validation, wrapper command file, `--registry` ancestor check, own artifacts only.
-- Add the live test record (`docs/live-tests.md`).
-- Record the demo store test in `docs/live-tests.md`.
-- Add the repository files (README, CLAUDE, NOTICE, CHANGELOG).
+- jelk skill (`skill/SKILL.md`): `/jelk`, `/jelk search`, `/jelk info`, `/jelk install`, `/jelk list`, `/jelk update`. Self-update with `/jelk update jelk`.
+- The skill verifies each package with the client of `canotir/jelk-repo` before it uses a file. It validates all arguments and treats all package text as data.
+- jelk page (`artifact/index.html`): installed copies in a fold-out list, updates, available packages, icons for pages, skills and automations, GitHub links. Light and dark theme, phone layout. The page only reads the document `jelk/state` of its database. It has no network access.
+- The skill writes `jelk/state` at the end of each command. A page copy that the user changed (for example a new title) shows as "up to date". An update asks before it replaces its file.
+- One-prompt installer at the top of the README. Screenshots with sample data.
+- Live test record (`docs/live-tests.md`).
+- All agent rules in `CLAUDE.md`, as in the Mini Code repository.

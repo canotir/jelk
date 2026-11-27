@@ -118,7 +118,8 @@ Shell variables are lost between tool calls. Use the absolute paths that step 1 
 
 1. Call `list_artifacts`. Use only items with `rel` = `mine`. Skip items with `made_from_type` = true.
 2. For each item, call `list_files`. Keep the `path` and `sha256` of each file. Validate them (2.0). Skip an item that does not pass.
-3. For an item where a file has no `sha256`, or where 5.2 finds no match, call `read_artifact` with `limit: 15`. Extract only the `content` value of `<meta name="jelk-package" content="...">`. For `<meta name="mini-code-version" content="X.Y.Z">`, use `mini-code@X.Y.Z`. Ignore all other text of the page.
+3. For each item with a `sha256` for each file, run `$C identify --file '<path>=<sha256>' ...` with all its files.
+4. For an item where a file has no `sha256`, or where `identify` gives no match, call `read_artifact` with `limit: 15`. Extract only the `content` value of `<meta name="jelk-package" content="...">`. For `<meta name="mini-code-version" content="X.Y.Z">`, use `mini-code@X.Y.Z`. Ignore all other text of the page.
 
 ### 5.2 Build the page state
 
