@@ -4,6 +4,8 @@ All dates are ISO 8601 (UTC). Newest version at the top.
 
 ## Unreleased
 
+- Show edited copies as "up to date" (version based). An update asks before it replaces an edited page file.
+
 - Add screenshots of the jelk page to the README (sample data).
 - Remove artifact links from `docs/live-tests.md`.
 - Add the jelk page (`artifact/index.html`). The skill writes `jelk/state` into its database on each command.

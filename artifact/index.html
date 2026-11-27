@@ -164,18 +164,21 @@ function action(label, cmd, primary) {
   b.addEventListener('click', () => copyCommand(cmd));
   return b;
 }
+// The state shown is based on the version only. An edited copy (its file differs from the release,
+// for example after a rename) is normal use, so it shows like an unchanged copy.
 function copyState(c) {
   if (c.revoked) return ['bad', 'revoked'];
   if (c.updateAvailable) return ['warn', 'update available'];
-  if (c.state === 'unchanged') return ['ok', 'up to date'];
-  return ['warn', str(c.state) || 'unknown'];
+  if (c.state === 'unchanged' || c.state === 'edited') return ['ok', 'up to date'];
+  if (c.state === 'not in registry') return ['', 'newer than the registry'];
+  return ['', 'version unknown'];
 }
 function packageStatus(pkg) {
   const copies = arr(pkg.installed);
   if (!copies.length) return null;
   const revoked = copies.filter(c => c.revoked).length, updates = copies.filter(c => c.updateAvailable).length;
   const [cls, text] = revoked ? ['bad', revoked + ' revoked'] : updates ? ['warn', updates + ' update' + (updates > 1 ? 's' : '')]
-    : copies.every(c => c.state === 'unchanged') ? ['ok', 'up to date'] : ['warn', 'some changed locally'];
+    : ['ok', 'up to date'];
   return el('span', { class: 'status ' + cls }, el('span', { class: 'dot' }), document.createTextNode(text));
 }
 function copyRow(c, newest) {

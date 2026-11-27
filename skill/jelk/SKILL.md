@@ -139,7 +139,7 @@ Shell variables are lost between tool calls. Use the absolute paths that step 1 
 ### 5.4 /jelk list
 
 1. Do 5.1 to 5.3.
-2. Show a table from the page state: package, kind, title, installed version, newest version, state (unchanged, locally modified, version unknown, revoked, update available).
+2. Show a table from the page state: package, kind, title, installed version, newest version, state (up to date, update available, revoked, version unknown, not in registry). Show `unchanged` and `edited` both as "up to date".
 3. Report each revoked copy first, with the `reason` and `remove` text from `$C info '<name>'`, quoted.
 
 ## 6 update
@@ -149,7 +149,7 @@ Shell variables are lost between tool calls. Use the absolute paths that step 1 
 3. Run `$C resolve '<name>'` and `$C fetch` as in section 4 steps 1 to 3. Also show `CHANGELOG.md` of the new version (quoted).
 4. For each selected page copy:
    - `state` = `unchanged`: call `get_artifact`, then `publish_files` to the same `slug`, with `base_version`, `mode: "replace"`, the new `label`, and without `title` (the title stays).
-   - `state` = `locally modified` or `version unknown`: the default is "skip". The other choice is "publish as a new page" (do 4.1).
+   - `state` = `edited` or `version unknown`: tell the user that the page file of this copy differs from the release (for example after a rename), and that the update replaces the file. The data in the page database stays. Ask: "Update this copy", "Publish the new version as a new page" (do 4.1) or "Skip". Then do as the user chooses.
    - If `get_artifact` gives `read` other than `owner`, name the audience and ask a second time. Pass `shared_live`.
    - If the capabilities change, show the old and the new value and ask for approval. Declare the new value before the publish.
    - If the package has `artifact.dataNotes`, show this file as quoted data before the update.
