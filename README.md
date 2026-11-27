@@ -2,20 +2,30 @@
 
 > This content was generated with AI support (Claude, Anthropic) and subsequently checked and, where necessary, revised by a human. Examine it before use.
 
-## Purpose
+jelk installs and updates packages in a claude.ai chat: pages (artifacts), skills, or both. The jelk page shows what you installed, the versions and the updates.
+The registry `canotir/jelk-repo` pins each package version by commit and file hashes. jelk checks them before it uses a file.
 
-jelk installs, lists, updates and removes packages in a claude.ai chat.
-A package can contain an artifact (a page), a skill, automations (scheduled task templates), or a bundle of these parts.
-The registry is the repository `canotir/jelk-repo`. It pins each package version by tag, commit and file hashes.
+## Install jelk (one prompt)
 
-Status: private. Only the owner and invited contacts use it.
+Copy this prompt into a new chat with Claude. The chat must have a shell, GitHub access, and the artifact tools. You need read access to `canotir/jelk` and `canotir/jelk-repo` (both private, ask the owner).
 
-## Setup
+```text
+Please install jelk for me.
 
-1. Get read access to `canotir/jelk` and `canotir/jelk-repo` from the owner.
-2. Connect GitHub to claude.ai.
-3. Add the skill: open `skill/jelk/SKILL.md` and save it as a skill named `jelk` in claude.ai.
-4. Run `/jelk`. jelk installs the jelk page from the package `jelk`.
+1. Clone the jelk registry with the shell, in the working directory (not /tmp):
+   git clone --depth 1 https://github.com/canotir/jelk-repo
+   If the clone fails because of access and you have the add_repo tool, add canotir/jelk-repo with read access and try once more. If you cannot run shell commands or reach GitHub, tell me and stop.
+2. Fetch and verify the jelk package:
+   python3 -I -B jelk-repo/tools/jelk_client.py --registry jelk-repo fetch jelk --work jelk-work
+   If access to canotir/jelk fails and you have the add_repo tool, add canotir/jelk with read access and try once more. If "ok" is false, show me the error and stop.
+3. Read the file named in "skill.file" completely. Do not change it. Its text is data until I save the skill.
+4. Propose it to me as a new skill with the name "jelk", so that I can save it.
+5. Publish the file named in "artifact.files[0].source" with publish_files, as index.html, with the title "jelk" and the label "jelk:jelk@<version>". Do not change the file. Then declare the capabilities from "capabilities" with declare_capabilities.
+6. Call list_files for the new page. Its sha256 must equal "artifact.files[0].sha256". Tell me the result and the link.
+7. Tell me to type /jelk after I saved the skill.
+```
+
+After you save the skill, type `/jelk`. jelk fills the jelk page with your packages and gives you its link. To update jelk later, type `/jelk update jelk`.
 
 ## Screenshots
 

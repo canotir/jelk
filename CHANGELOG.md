@@ -4,6 +4,8 @@ All dates are ISO 8601 (UTC). Newest version at the top.
 
 ## Unreleased
 
+- Add a one-prompt installer at the top of the README. It installs the skill and the jelk page from the verified package.
+
 - Keep all agent rules in `CLAUDE.md`, as in the Mini Code repository. Remove `GLOBAL_AGENTS.md` and `AGENTS.md`.
 
 - Show edited copies as "up to date" (version based). An update asks before it replaces an edited page file.
