@@ -45,7 +45,7 @@ Sections 1 to 3 used local git repositories for the package and the registry (cl
 | # | Step | Result |
 |---|---|---|
 | 1 | Clone `canotir/jelk-repo` (`dev`); `fetch` `jelk`, `mini-code`, `mini-spice` without `--test-allow-local` | All three verified. `mini-spice` is a private repository. |
-| 2 | Installer prompt steps 1 to 3 in a new, empty folder | The verified skill file is at `skill/SKILL.md`. |
+| 2 | Installer prompt steps 1 to 3 in a new, empty folder (earlier prompt version, jelk still registry-side) | The verified skill file is at `skill/SKILL.md`. |
 | 3 | `self --skill-version 0.1.0` | `current`. |
 
 ## 5 Not tested yet

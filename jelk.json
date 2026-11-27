@@ -9,7 +9,7 @@
     "artifact": {
       "entry": "artifact/index.html",
       "files": ["artifact/index.html"],
-      "capabilities": {"db": {"rules": [{"path": "", "read": "view", "write": "owner"}]}},
+      "capabilities": {"db": {"rules": [{"path": "", "read": "owner", "write": "owner"}]}},
       "connectors": []
     },
     "skill": {"name": "jelk", "path": "skill/SKILL.md"}
