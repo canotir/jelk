@@ -4,6 +4,8 @@ All dates are ISO 8601 (UTC). Newest version at the top.
 
 ## Unreleased
 
+- Add screenshots of the jelk page to the README (sample data).
+- Remove artifact links from `docs/live-tests.md`.
 - Add the jelk page (`artifact/index.html`). The skill writes `jelk/state` into its database on each command.
 - Redesign the jelk page: light layout, icons for page, skill and automation, GitHub links, installed copies in a fold-out list.
 - Change the skill for the demo: `/jelk` updates the jelk page, self-update through the package `jelk`, skill detection by digest.

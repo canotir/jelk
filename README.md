@@ -17,6 +17,14 @@ Status: private. Only the owner and invited contacts use it.
 3. Add the skill: open `skill/jelk/SKILL.md` and save it as a skill named `jelk` in claude.ai.
 4. Run `/jelk`. jelk installs the jelk page from the package `jelk`.
 
+## Screenshots
+
+Screenshots of the jelk page, made with Chrome and sample data (not real artifacts). AI-generated page code.
+
+| Installed (light) | Updates (dark) | Phone |
+|---|---|---|
+| ![Installed view of the jelk page, light theme, sample data](docs/images/jelk-installed-light.png) | ![Updates view of the jelk page, dark theme, sample data](docs/images/jelk-updates-dark.png) | ![Available view of the jelk page on a phone, sample data](docs/images/jelk-phone.png) |
+
 ## Use
 
 | Command | Action |
