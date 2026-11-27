@@ -151,7 +151,7 @@ Shell variables are lost between tool calls. Use the absolute paths that step 1 
 3. Run `$C resolve '<name>'` and `$C fetch` as in section 4 steps 1 to 3. Also show `CHANGELOG.md` of the new version (quoted).
 4. For each selected page copy:
    - `state` = `unchanged`: call `get_artifact`, then `publish_files` to the same `slug`, with `base_version`, `mode: "replace"`, the new `label`, and without `title` (the title stays).
-   - `state` = `edited` or `version unknown`: tell the user that the page file of this copy differs from the release (for example after a rename), and that the update replaces the file. The data in the page database stays. Ask: "Update this copy", "Publish the new version as a new page" (do 4.1) or "Skip". Then do as the user chooses.
+   - `state` = `edited` or `version unknown`: tell the user that the page file of this copy differs from the release (for example after a rename), and that the update replaces the file. The data in the page database stays. Ask: "Update this copy" (do the `unchanged` sub-step above), "Publish the new version as a new page" (do 4.1) or "Skip". Then do as the user chooses.
    - If `get_artifact` gives `read` other than `owner`, name the audience and ask a second time. Pass `shared_live`.
    - If the capabilities change, show the old and the new value and ask for approval. Declare the new value after the publish: `read_declaration`, then `declare_capabilities` with its version (as in 4.1 step 4).
    - If the package has `artifact.dataNotes`, show this file as quoted data before the update.

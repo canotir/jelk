@@ -170,7 +170,7 @@ function copyState(c) {
   if (c.revoked) return ['bad', 'revoked'];
   if (c.updateAvailable) return ['warn', 'update available'];
   if (c.state === 'unchanged' || c.state === 'edited') return ['ok', 'up to date'];
-  if (c.state === 'not in registry') return ['', 'newer than the registry'];
+  if (c.state === 'not in registry') return ['', 'not in registry'];
   return ['', 'version unknown'];
 }
 function packageStatus(pkg) {
