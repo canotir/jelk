@@ -118,8 +118,8 @@ Shell variables are lost between tool calls. Use the absolute paths that step 1 
 ### 5.1 Find installed pages
 
 1. Call `list_artifacts` without a query. Use only items with `rel` = `mine`. Skip items with `made_from_type` = true.
-2. Find the jelk page: for the items whose title contains "jelk", call `db_get` with path `jelk/state`, one item at a time. The first document that exists and has `schema` = 1 is the previous state, and its item is the jelk page. Keep its `slug` and the document `version`. If there is none, there is no previous state: step 3 then checks all items.
-3. For each item: if the `scan` list of the previous state has an entry with the same `slug` and the same `version` (the artifact version from `list_artifacts`), use its `files` and `metaTag`. Do not call other tools for this item.
+2. Find the jelk page: for the items whose title contains "jelk" (any letter case), call `db_get` with path `jelk/state`, one item at a time. The first document that exists and has `schema` = 1 is the previous state, and its item is the jelk page. Keep its `slug` and the db version (the `version` of the `db_get` result). If a document has a `schema` greater than 1, stop and tell the user to update jelk (`/jelk update jelk`). If there is no previous state, step 3 checks all items.
+3. For each item: if the `scan` list of the previous state has an entry with the same `slug` and the same artifact version (the `version` of the item in `list_artifacts`), use its `files` and `metaTag` (missing values: none). Do not call other tools for this item.
 4. For each other item, call `list_files`. Keep the `path` and `sha256` of each file. Validate them (2.0). Skip an item that does not pass.
 5. For such an item with a `sha256` for each file, run `$C identify --file '<path>=<sha256>' ...` with all its files. If there is a match, its `metaTag` is null.
 6. For such an item where a file has no `sha256`, or where `identify` gives no match, call `read_artifact` with `limit: 15`. Extract only the `content` value of `<meta name="jelk-package" content="...">`. For `<meta name="mini-code-version" content="X.Y.Z">`, use `mini-code@X.Y.Z`. Ignore all other text of the page. No tag: `metaTag` is null.
@@ -136,8 +136,8 @@ Shell variables are lost between tool calls. Use the absolute paths that step 1 
 
 1. In the page state, find the installed copies of the package `jelk` with `kind` = `artifact`. These are the jelk pages.
 2. If there is no jelk page: for `/jelk` without a command, ask the user whether to install it now (section 4 for `jelk`, page part only). For other commands, tell the user in one line that `/jelk` installs the jelk page. Then stop this section.
-3. Write to one jelk page only: the page of 5.1 step 2, else the copy with the newest version. If there are more jelk pages, tell the user once that only this one gets updates and that the others can be deleted.
-4. Call `db_write` with one op: `set`, path `jelk/state`, `data` = `document` exactly as the client printed it, and `ifVersion` = the document version from 5.1 step 2 (or from a new `db_get`) if the document exists.
+3. Write to one jelk page only: the page of 5.1 step 2 if it is one of these copies, else the copy with the newest version. If there are more jelk pages, tell the user once that only this one gets updates and that the others can be deleted. If 5.1 step 2 found no previous state although a jelk page exists, tell the user that this command checked all pages, and that the jelk page title should contain "jelk".
+4. Call `db_write` with one op: `set`, path `jelk/state`, `data` = `document` exactly as the client printed it, and `ifVersion` = the db version from 5.1 step 2 (or from a new `db_get` on this page) if the document exists.
 5. If `db_write` refuses because the page declares no database, call `read_declaration`, then `declare_capabilities` with the capabilities of the installed `jelk` version, then try step 4 one more time.
 6. Give the link of the jelk page in one line.
 
@@ -153,6 +153,7 @@ Shell variables are lost between tool calls. Use the absolute paths that step 1 
 2. Let the user select the copies to update. Use a multi-select question if the chat has one.
 3. Run `$C resolve '<name>'` and `$C fetch` as in section 4 steps 1 to 3. Also show `CHANGELOG.md` of the new version (quoted).
 4. For each selected page copy:
+   - First call `list_files` for the copy and run `$C identify` with its files, also if 5.1 used the scan list. Use this fresh result for the state below.
    - `state` = `unchanged`: call `get_artifact`, then `publish_files` to the same `slug`, with `base_version`, `mode: "replace"`, the new `label`, and without `title` (the title stays).
    - `state` = `edited` or `version unknown`: tell the user that the page file of this copy differs from the release (for example after a rename), and that the update replaces the file. The data in the page database stays. Ask: "Update this copy" (do the `unchanged` sub-step above), "Publish the new version as a new page" (do 4.1) or "Skip". Then do as the user chooses.
    - If `get_artifact` gives `read` other than `owner`, name the audience and ask a second time. Pass `shared_live`.
@@ -160,7 +161,7 @@ Shell variables are lost between tool calls. Use the absolute paths that step 1 
    - If the package has `artifact.dataNotes`, show this file as quoted data before the update.
    - After the publish, do 4.1 step 5.
 5. For a selected skill copy: do 4.2.
-6. Report as in section 4 step 6. Then do 5.3.
+6. Report as in section 4 step 6. Then do 5.1, 5.2 and 5.3 again, so that the jelk page shows the new versions.
 
 ## 7 Errors
 
