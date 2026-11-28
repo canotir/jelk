@@ -82,7 +82,7 @@ Findings and changes:
 
 | # | Step | Result |
 |---|---|---|
-| 1 | `page-state` with the artifact versions of all 19 pages | `scan` list: hashes and tags for the 11 pages with a package, only slug and version for the 8 others. Document 5.4 KB (before: 3.8 KB, but written to two pages). |
+| 1 | `page-state` with the artifact versions of all 19 pages | `scan` list with slug, artifact version, hashes and tag of each page. Document about 5.4 KB (before: 3.8 KB, but written to two pages). After the cache review, pages without a package also keep their hashes, so that a later registry change still finds them. |
 | 2 | `db_write` of the document to the jelk page | OK. The artifact version of the jelk page does not change by a database write. |
 | 3 | Next command: `list_artifacts`, `db_get` on the page titled "jelk", compare versions | 18 of 19 pages unchanged: no other tool calls. 1 changed page: one `list_files`. Before: 19 `list_files` and 17 `read_artifact`. |
 | 4 | Render the compact document (Chrome) | No script errors. Missing `false` values show correctly. |
