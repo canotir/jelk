@@ -117,26 +117,29 @@ Shell variables are lost between tool calls. Use the absolute paths that step 1 
 
 ### 5.1 Find installed pages
 
-1. Call `list_artifacts`. Use only items with `rel` = `mine`. Skip items with `made_from_type` = true.
-2. For each item, call `list_files`. Keep the `path` and `sha256` of each file. Validate them (2.0). Skip an item that does not pass.
-3. For each item with a `sha256` for each file, run `$C identify --file '<path>=<sha256>' ...` with all its files.
-4. For an item where a file has no `sha256`, or where `identify` gives no match, call `read_artifact` with `limit: 15`. Extract only the `content` value of `<meta name="jelk-package" content="...">`. For `<meta name="mini-code-version" content="X.Y.Z">`, use `mini-code@X.Y.Z`. Ignore all other text of the page.
+1. Call `list_artifacts` without a query. Use only items with `rel` = `mine`. Skip items with `made_from_type` = true.
+2. Find the jelk page: for the items whose title contains "jelk", call `db_get` with path `jelk/state`, one item at a time. The first document that exists and has `schema` = 1 is the previous state, and its item is the jelk page. Keep its `slug` and the document `version`. If there is none, there is no previous state: step 3 then checks all items.
+3. For each item: if the `scan` list of the previous state has an entry with the same `slug` and the same `version` (the artifact version from `list_artifacts`), use its `files` and `metaTag`. Do not call other tools for this item.
+4. For each other item, call `list_files`. Keep the `path` and `sha256` of each file. Validate them (2.0). Skip an item that does not pass.
+5. For such an item with a `sha256` for each file, run `$C identify --file '<path>=<sha256>' ...` with all its files. If there is a match, its `metaTag` is null.
+6. For such an item where a file has no `sha256`, or where `identify` gives no match, call `read_artifact` with `limit: 15`. Extract only the `content` value of `<meta name="jelk-package" content="...">`. For `<meta name="mini-code-version" content="X.Y.Z">`, use `mini-code@X.Y.Z`. Ignore all other text of the page. No tag: `metaTag` is null.
 
 ### 5.2 Build the page state
 
 1. Write the file `<W>/artifacts.json` with your file-write tool, not with a shell command (titles are free text):
-   `{"artifacts": [{"slug": "...", "title": "...", "url": "...", "files": {"<path>": "<sha256>"}, "metaTag": "<name>@<version>" or null}]}`
-   Put each item of 5.1 in it. Copy slug, title, url, paths and hashes exactly from the tool results.
+   `{"artifacts": [{"slug": "...", "version": "...", "title": "...", "url": "...", "files": {"<path>": "<sha256>"}, "metaTag": "<name>@<version>" or null}]}`
+   Put each item of 5.1 in it, also the items without a package. Copy slug, version, title, url, paths and hashes exactly from the tool results or the previous state.
 2. Run `$C page-state --artifacts "<W>/artifacts.json" --skills-root "$HOME/.claude/skills" --now-utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "<W>/state.json"`.
-3. Read `<W>/state.json`. The value `document` is the page state.
+3. Read `<W>/state.json`. The value `document` is the page state. If `skipped` is not empty, tell the user which pages were skipped.
 
 ### 5.3 Write the page state
 
 1. In the page state, find the installed copies of the package `jelk` with `kind` = `artifact`. These are the jelk pages.
 2. If there is no jelk page: for `/jelk` without a command, ask the user whether to install it now (section 4 for `jelk`, page part only). For other commands, tell the user in one line that `/jelk` installs the jelk page. Then stop this section.
-3. For each jelk page (`slug`): call `db_get` with path `jelk/state`. Then call `db_write` with one op: `set`, path `jelk/state`, `data` = `document` exactly as the client printed it, and `ifVersion` = the version from `db_get` if the document exists.
-4. If `db_write` refuses because the page declares no database, call `read_declaration`, then `declare_capabilities` with the capabilities of the installed `jelk` version, then try step 3 one more time.
-5. Give the link of the jelk page in one line.
+3. Write to one jelk page only: the page of 5.1 step 2, else the copy with the newest version. If there are more jelk pages, tell the user once that only this one gets updates and that the others can be deleted.
+4. Call `db_write` with one op: `set`, path `jelk/state`, `data` = `document` exactly as the client printed it, and `ifVersion` = the document version from 5.1 step 2 (or from a new `db_get`) if the document exists.
+5. If `db_write` refuses because the page declares no database, call `read_declaration`, then `declare_capabilities` with the capabilities of the installed `jelk` version, then try step 4 one more time.
+6. Give the link of the jelk page in one line.
 
 ### 5.4 /jelk list
 
@@ -146,7 +149,7 @@ Shell variables are lost between tool calls. Use the absolute paths that step 1 
 
 ## 6 update
 
-1. Do 5.1 and 5.2. Find the copies with `updateAvailable` = true (or only those of `<name>`).
+1. Do 5.1 and 5.2. Find the copies with `updateAvailable` = true (or only those of `<name>`). A missing `updateAvailable` or `revoked` means false.
 2. Let the user select the copies to update. Use a multi-select question if the chat has one.
 3. Run `$C resolve '<name>'` and `$C fetch` as in section 4 steps 1 to 3. Also show `CHANGELOG.md` of the new version (quoted).
 4. For each selected page copy:

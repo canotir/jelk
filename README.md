@@ -56,9 +56,9 @@ The chat needs a shell, git access to GitHub, and the artifact and skill tools.
 ## Known limits (0.1)
 
 - jelk needs a chat with a shell, Python 3.10 or newer, GitHub access and the artifact tools (Claude Code based chats).
-- Each `/jelk` command checks every page of your account: about two to three tool calls for each page. With many pages, a command takes long.
+- The first `/jelk` command checks every page of your account (about two to three tool calls for each page). Later commands check only new or changed pages: jelk keeps the result of each page with its artifact version in the jelk page.
 - The publish tool makes Claude read each page file in full before it publishes. A large page (Mini Code: 170 KB) uses a large part of the chat context. jelk asks first.
-- Claude copies the page state from the client output into the database write. No check compares the written data with the client output yet.
+- Claude copies the page state from the client output into the database write (one jelk page only). No check compares the written data with the client output yet.
 - A saved skill can appear in the synced skills folder only after a delay. jelk then checks it on the next command.
 
 ## Tests

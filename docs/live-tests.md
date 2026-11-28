@@ -10,7 +10,7 @@ Sections 1 to 3 used local git repositories for the package and the registry (cl
 | # | Test | Result |
 |---|---|---|
 | 1 | `publish_files` with a `label`; then `get_artifact` and `read_artifact` | The label is not returned. |
-| 2 | `list_artifacts` with the label as `query` | The artifact is found. The label is only a search hint. |
+| 2 | `list_artifacts` with the label as `query` | Found directly after the publish. Not found after `declare_capabilities`: the label belongs to one artifact version. jelk does not use the label to find pages. |
 | 3 | `list_files` after `publish_files` | Returns the `sha256` of each file. It equals the local SHA-256. |
 | 4 | `edit_version` with a one-word change; then `list_files` | The `sha256` changes. |
 | 5 | `publish_files` with a `title` that differs from `<title>` | `<title>` stays unchanged. |
@@ -78,7 +78,16 @@ Findings and changes:
 | F5 | An installed, unchanged skill part was offered again. | Skill 4.3: "already installed", no skill part. |
 | F6 | Large pages cost much chat context on publish. | Skill 4.1.1: warn above 100 KB and ask. Known limit (README). |
 
-## 6 Not tested yet
+## 6 Scan cache (2026-11-28, UTC)
+
+| # | Step | Result |
+|---|---|---|
+| 1 | `page-state` with the artifact versions of all 19 pages | `scan` list: hashes and tags for the 11 pages with a package, only slug and version for the 8 others. Document 5.4 KB (before: 3.8 KB, but written to two pages). |
+| 2 | `db_write` of the document to the jelk page | OK. The artifact version of the jelk page does not change by a database write. |
+| 3 | Next command: `list_artifacts`, `db_get` on the page titled "jelk", compare versions | 18 of 19 pages unchanged: no other tool calls. 1 changed page: one `list_files`. Before: 19 `list_files` and 17 `read_artifact`. |
+| 4 | Render the compact document (Chrome) | No script errors. Missing `false` values show correctly. |
+
+## 7 Not tested yet
 
 - The skill and the installer against `main` (after the merge).
 - `/jelk install` of a page up to the publish, and of a skill that is not installed yet.
