@@ -48,11 +48,40 @@ Sections 1 to 3 used local git repositories for the package and the registry (cl
 | 2 | Installer prompt steps 1 to 3 in a new, empty folder (earlier prompt version, jelk still registry-side) | The verified skill file is at `skill/SKILL.md`. |
 | 3 | `self --skill-version 0.1.0` | `current`. |
 
-## 5 Not tested yet
+## 5 Rehearsal (2026-11-28, UTC, registry branch `dev`)
 
-- The installer prompt steps 4 to 7: save the skill from the card, publish the page from the prompt.
-- A complete `/jelk` command by the skill itself (clone from `main`, page state, database write).
-- `/jelk install` of a page and of a skill (update of an existing skill), and a second copy.
+A full run as a new chat would do it: the README installer, then `SKILL.md` step by step. Only change: `git clone -b dev`.
+
+| # | Step | Result |
+|---|---|---|
+| 1 | Installer steps 1 to 3: work folder, clone, `fetch jelk`, `rehash` | OK. 5 files verified. |
+| 2 | Installer step 5: skill card (`propose_skills`), owner saves | OK. The saved skill has the normalized digest of the verified file: `jelk@0.1.0`, `unchanged`. |
+| 3 | Installer steps 6 to 8: `publish_files`, `read_declaration`, `declare_capabilities` (owner read), `list_files` | OK. The hash equals the entry. |
+| 4 | Read-back of the saved skill directly after the save | The synced folder did not have the skill yet. It had it a short time later (F3). |
+| 5 | `/jelk` with the saved skill: 2.1, 2.2 `self` | OK, `current`. |
+| 6 | 5.1: `list_artifacts`, 19 own untyped pages, `list_files` each | 12 pages give hashes, 7 older pages give none. |
+| 7 | 5.1.3 `identify`; 5.1.4 `read_artifact` (15 lines) for 17 pages | 2 hash matches; meta tags on 8 more pages; 2 test pages with unknown names are not listed. No page text addressed Claude. |
+| 8 | 5.2 `artifacts.json` with the file tool, `page-state` | OK, nothing skipped. jelk: 2 pages and the skill; mini-code: 6 pages and the skill; mini-spice: 1 page. |
+| 9 | 5.3 `db_write` to both jelk pages (new and `ifVersion` 3) | OK. Claude copies about 3.8 KB of JSON into each write; nothing checks the copy (F2). |
+| 10 | `/jelk install mini-code`: `resolve`, `fetch`, summary, approval question | OK. |
+| 11 | Page part: publish | Stopped. The publish tool needs a full read of 170 KB first (F6). |
+| 12 | Skill part | Skipped: `/mini-code` 0.6.0 is already installed and unchanged (F5). |
+
+Findings and changes:
+
+| # | Finding | Change |
+|---|---|---|
+| F1 | The installer showed the skill text twice (chat and card). | Installer step 4 shows only the flags; the card shows the text. |
+| F2 | The page state is copied by Claude into `db_write`, without a check. | Known limit (README). Plan for 0.2: a digest that the page checks. |
+| F3 | The synced skills folder lags after a save. | Skill 4.2.5: check again on the next command. |
+| F4 | Two to three tool calls for each page of the account on each command. | Known limit (README). |
+| F5 | An installed, unchanged skill part was offered again. | Skill 4.3: "already installed", no skill part. |
+| F6 | Large pages cost much chat context on publish. | Skill 4.1.1: warn above 100 KB and ask. Known limit (README). |
+
+## 6 Not tested yet
+
+- The skill and the installer against `main` (after the merge).
+- `/jelk install` of a page up to the publish, and of a skill that is not installed yet.
 - `/jelk update` of an `edited` copy (the question: update, publish as a new page, or skip).
 - A chat of another account (access to the private repositories).
 - A chat without the synced skills folder (skills then show as not detected).

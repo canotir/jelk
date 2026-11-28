@@ -85,7 +85,7 @@ Shell variables are lost between tool calls. Use the absolute paths that step 1 
    - capabilities of the page,
    - all `flags` (each flag is a risk to examine),
    - the quoted description,
-   - for a skill part: the full skill text (the file `skill.file`) as quoted data.
+   - for a skill part: the full skill text (the file `skill.file`) as quoted data. If `$C skill-status --skills-root "$HOME/.claude/skills"` already shows this skill with this version and `unchanged`, say "already installed" instead, and leave out the skill part in step 4.
 4. Ask the user to approve each part separately: "Install the page" (yes/no) and "Install the skill" (yes/no). Use one question with selectable options if the chat has one.
 5. Page part (if approved): do 4.1. Skill part (if approved): do 4.2.
 6. Report a table: part, result, page link or skill name. Add the registry commit (`registryCommit`).
@@ -93,7 +93,7 @@ Shell variables are lost between tool calls. Use the absolute paths that step 1 
 
 ### 4.1 Page
 
-1. Ask for the page title. Default: the package name. For the package `jelk`, the default is "jelk".
+1. Ask for the page title. Default: the package name. For the package `jelk`, the default is "jelk". If the page files are larger than 100 KB together, tell the user first: the publish tool makes you read each file in full, so the install uses a large part of the chat context. Ask whether to continue, or to install in a new chat.
 2. Run `$C rehash '<name>@<version>' --work "<W>/pkg"`.
 3. Call `publish_files` with:
    - `files`: one item for each item of `artifact.files`: `as` = `as`, `path` = `source`,
@@ -111,7 +111,7 @@ Shell variables are lost between tool calls. Use the absolute paths that step 1 
 2. If a skill with the name `skill.name` exists and is not in the `skill-status` result, warn the user. The default is "skip". Continue only if the user chooses "replace".
 3. Run `$C rehash '<name>@<version>' --work "<W>/pkg"`.
 4. Read `skill.file`. Call `propose_skills`: `kind` "new", or "improvement" with `target` = `skill.name` if the skill exists. Use the `name` and `description` from the frontmatter of the file. For a new skill, `skillMd` is the file text without any change. For an improvement, give edits that change the saved text into the verified text.
-5. After the user saves the skill, do step 1 again. If this skill is not `unchanged` with the new version, tell the user that the saved text differs from the verified text.
+5. After the user saves the skill, do step 1 again. If the skill is not in the result yet, the synced skills folder can lag: say that jelk checks it again on the next command. If it shows a different version or `edited`, tell the user that the saved text differs from the verified text.
 
 ## 5 jelk page and list
 

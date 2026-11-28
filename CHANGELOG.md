@@ -12,5 +12,5 @@ First version (0.1.0).
 - The skill writes `jelk/state` at the end of each command. A page copy that the user changed (for example a new title) shows as "up to date". An update asks before it replaces its file.
 - Manifest `jelk.json`: jelk is a normal jelk package and distributes itself.
 - One-prompt installer at the top of the README. Screenshots with sample data.
-- Live test record (`docs/live-tests.md`).
+- Live test record (`docs/live-tests.md`), including a full rehearsal of the installer and `/jelk`. Known limits in the README.
 - All agent rules in `CLAUDE.md`, as in the Mini Code repository.
