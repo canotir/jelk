@@ -55,4 +55,5 @@ Procedure:
 
 ## Deviations
 - This repository has no GLOBAL_AGENTS.md and no separate AGENTS.md. All agent rules are in this file, as in the Mini Code repository (owner decision 2026-11-27).
-- Private use and demo mode (owner decision 2026-11-27): no CI. See `CLAUDE.md` of `canotir/jelk-repo`.
+- Demo mode (owner decision 2026-11-27): no CI.
+- Public repository (owner decision 2026-11-28). jelk 0.1 is still made for the owner and trusted contacts. See `CLAUDE.md` of `canotir/jelk-repo`.

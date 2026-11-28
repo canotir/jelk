@@ -1,6 +1,6 @@
 ---
 name: "jelk"
-description: "Install, list, update and search jelk packages (pages and skills from the private jelk registry canotir/jelk-repo), keep the jelk page up to date, and update this skill. Use for /jelk, /jelk search, /jelk info, /jelk install, /jelk list, /jelk update, or when the user asks to install or update a jelk package."
+description: "Install, list, update and search jelk packages (pages and skills from the jelk registry canotir/jelk-repo), keep the jelk page up to date, and update this skill. Use for /jelk, /jelk search, /jelk info, /jelk install, /jelk list, /jelk update, or when the user asks to install or update a jelk package."
 ---
 
 # jelk

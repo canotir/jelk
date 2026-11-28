@@ -2,7 +2,7 @@
 
 All dates are ISO 8601 (UTC). Newest version at the top.
 
-## Unreleased
+## 0.1.0 – 2026-11-28
 
 First version (0.1.0).
 
