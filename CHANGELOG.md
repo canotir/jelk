@@ -2,6 +2,26 @@
 
 All dates are ISO 8601 (UTC). Newest version at the top.
 
+## 0.2.0-dev – unreleased
+
+jelk is no longer a package manager. It only shows the installed jelk packages (owner decision 2026-12-05). Reason: Claude skills can now contain files, so each package can contain its page and install and update itself.
+
+### Changed
+- New layout (jelk package layout 2): the skill folder `skill/jelk/` contains the skill, the jelk page (`assets/index.html`) and the scripts. Moved from `skill/SKILL.md` and `artifact/index.html`.
+- Commands: `/jelk` (find the packages and write them to the jelk page), `/jelk list` (table in the chat), `/jelk update` (update the jelk page).
+- The jelk page shows each package with its skill version and its pages. The document `jelk/state` has schema 2. The page has no tabs, no update state and no install commands.
+- README: the new section "Install or update" has a one-prompt installer without the registry.
+
+### Added
+- `docs/package-layout.md`: the package layout for all jelk packages.
+- `scripts/inventory.py`: builds the document `jelk/state` from the artifact list and the installed skills.
+- `scripts/page_check.py`: the shared page script of all jelk packages.
+
+### Removed
+- `jelk.json`, the registry (`canotir/jelk-repo`) and the client tools.
+- The commands `search`, `info`, `install`, and `update <name>`. The packages install and update themselves.
+- The skill line `Skill version`.
+
 ## 0.1.0 – 2026-11-28
 
 First version (0.1.0).

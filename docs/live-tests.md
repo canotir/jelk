@@ -2,6 +2,8 @@
 
 > This content was generated with AI support (Claude, Anthropic) and subsequently checked and, where necessary, revised by a human. Examine it before use.
 
+These are the live tests of jelk 0.1 (registry version). jelk 0.2 uses no registry. Sections 1 and 3 still describe the platform and the jelk page.
+
 All tests: 2026-11-27 (UTC), claude.ai cloud session (Claude Code based), owner account. The artifact tools were real.
 Sections 1 to 3 used local git repositories for the package and the registry (client option `--test-allow-local`). Section 4 used GitHub.
 
