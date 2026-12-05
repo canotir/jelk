@@ -2,7 +2,9 @@
 
 All dates are ISO 8601 (UTC). Newest version at the top.
 
-## 0.2.0-dev – unreleased
+## 1.0.0 – 2026-12-05
+
+The version goes to 1.0.0 for all four jelk packages at the same time (owner decision 2026-12-05). The new package layout is the first stable layout.
 
 jelk is no longer a package manager. It only shows the installed jelk packages (owner decision 2026-12-05). Reason: Claude skills can now contain files, so each package can contain its page and install and update itself.
 

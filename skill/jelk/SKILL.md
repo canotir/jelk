@@ -5,7 +5,7 @@ description: "Show the installed jelk packages (skills and pages, such as mini-c
 
 # jelk
 
-Jelk-package: jelk@0.2.0-dev
+Jelk-package: jelk@1.0.0
 
 This skill finds the installed jelk packages and shows them on the jelk page: the version of each skill and of each page. A jelk package is a skill that can contain a page. Each package installs and updates itself (see its README).
 The jelk page is in this skill folder (`assets/index.html`). It shows no updates.

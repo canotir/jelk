@@ -4,7 +4,7 @@
 
 jelk shows the jelk packages that you installed in claude.ai: the version of each skill and of each page. A jelk package is one Claude skill that can contain a page (an artifact). Each package installs and updates itself with the one-prompt installer of its README.
 
-Status: version 0.2.0-dev. The package layout is in [docs/package-layout.md](docs/package-layout.md).
+Status: version 1.0.0. The package layout is in [docs/package-layout.md](docs/package-layout.md).
 
 | Package | Repository |
 |---|---|
