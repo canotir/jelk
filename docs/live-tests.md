@@ -7,6 +7,24 @@ These are the live tests of jelk 0.1 (registry version). jelk 0.2 uses no regist
 All tests: 2026-11-27 (UTC), claude.ai cloud session (Claude Code based), owner account. The artifact tools were real.
 Sections 1 to 3 used local git repositories for the package and the registry (client option `--test-allow-local`). Section 4 used GitHub.
 
+
+## 0 jelk 0.2 (2026-12-05, UTC)
+
+claude.ai cloud session (Claude Code based), owner account, real artifact tools. One new test page "jelk 0.2 test (delete me)".
+
+| # | Test | Result |
+|---|---|---|
+| 1 | `publish_files` of `assets/index.html` with a `title` that differs from `<title>`; then `list_files` | The `sha256` differs from the local file. The server wrote the artifact title into `<title>` (21 more bytes). This changed since 0.1 (section 1, test 5). `page_check.py --title-file` gives the same hash as the server: `file` = `same`. |
+| 2 | Republish to the same slug, `mode: "replace"`, without `title` | `<title>` stays as in the file. The `sha256` equals the local file. The `db` declaration and the document `jelk/state` stay. |
+| 3 | `page_check.py` against the jelk 0.1 page | `file` = `different`, `page` = `older`. |
+| 4 | Find the packages (2.2): `list_artifacts`, 17 own untyped pages, first 15 lines of each | 9 pages with a tag (jelk 2, mini-code 2, mini-spice 2, mini-ui 3), 8 without. No page text addressed Claude. |
+| 5 | `inventory.py` with the installed skills of the session | Skill versions jelk 0.1.0, mini-code 0.7.0, mini-spice 0.1.0, mini-ui 0.1.0 (the installed 0.1 skills). Nothing skipped. |
+| 6 | `db_write` of the document (about 2.9 KB), `db_get` | The data equals the script output. |
+| 7 | Second run with `--previous` and no tags | `unread` is empty. The packages are the same. No page read was necessary. |
+| 8 | Page render with a mock database (Chrome, Playwright): 960 px light, 380 px dark, no database | No script errors, no network requests from the page, no horizontal scroll, database text shown as text, a `javascript:` URL is not a link. Without a database: "No data connection" after 10 s. |
+
+Not tested live: `/jelk update` of a real older jelk page, the skill commands from a saved `.skill` package, the mini-* commands `new` and `update`.
+
 ## 1 Platform facts
 
 | # | Test | Result |

@@ -60,7 +60,7 @@ Use the same wording for the same step in each skill. Copy the text of sections 
 ### 4.3 Update rules
 
 1. The skill publishes only its own `assets/index.html`, without changes.
-2. Before an update, compare the `sha256` of the page file on the server (`list_files`) with the file in `assets/` (`page_check.py`).
+2. Before an update, compare the `sha256` of the page file on the server (`list_files`) with the file in `assets/` (`page_check.py` with `--title-file`). The server writes the artifact title into `<title>`; the script allows for this.
 3. The same hash: the page is current. Do nothing.
 4. A different hash: show the old and the new version. Tell the user that the page file is replaced, that the data in the page database stays, and that the user's own changes to the page file are lost. Ask: "Update", "Publish as a new page" or "Skip".
 5. Never update a page to an older version.
@@ -71,12 +71,13 @@ Use the same wording for the same step in each skill. Copy the text of sections 
 Python 3 standard library only. The same file in each package. It finds `../assets/index.html` next to its own folder.
 
 ```
-python3 scripts/page_check.py [--server-sha256 HEX] [--page-tag NAME@VERSION] [--copy-to DIR]
+python3 scripts/page_check.py [--server-sha256 HEX] [--title-file FILE] [--page-tag NAME@VERSION] [--copy-to DIR]
 ```
 
 It prints one JSON object: `package`, `version`, `sha256`, `bytes`, and
 
 - `file`: `same` or `different` (with `--server-sha256`),
+- `title_sha256` and `title_unsure` (with `--title-file`): the hash of the page after the server writes the artifact title into `<title>`. `file` is `same` if the server hash equals `sha256` or `title_sha256`. `title_unsure` is true if the title has `&`, `<`, `>`, `"` or `'`: the escape rules of the server for them are not known,
 - `page`: `older`, `same`, `newer` or `other package` (with `--page-tag`; the version of the page compared with the skill),
 - `copy`: the absolute path of the copy (with `--copy-to`). The publish tool can refuse files outside the work folder, so publish this copy.
 
