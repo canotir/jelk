@@ -16,7 +16,7 @@ claude.ai cloud session (Claude Code based), owner account, real artifact tools.
 |---|---|---|
 | 1 | `publish_files` of `assets/index.html` with a `title` that differs from `<title>`; then `list_files` | The `sha256` differs from the local file. The server wrote the artifact title into `<title>` (21 more bytes). This changed since 0.1 (section 1, test 5). `page_check.py --title-file` gives the same hash as the server: `file` = `same`. |
 | 2 | Republish to the same slug, `mode: "replace"`, without `title` | `<title>` stays as in the file. The `sha256` equals the local file. The `db` declaration and the document `jelk/state` stay. |
-| 3 | `page_check.py` against the jelk 0.1 page | `file` = `different`, `page` = `older`. |
+| 3 | `page_check.py` against the jelk 0.1 page | `file` = `different`. |
 | 4 | Find the packages (2.2): `list_artifacts`, 17 own untyped pages, first 15 lines of each | 9 pages with a tag (jelk 2, mini-code 2, mini-spice 2, mini-ui 3), 8 without. No page text addressed Claude. |
 | 5 | `inventory.py` with the installed skills of the session | Skill versions jelk 0.1.0, mini-code 0.7.0, mini-spice 0.1.0, mini-ui 0.1.0 (the installed 0.1 skills). Nothing skipped. |
 | 6 | `db_write` of the document (about 2.9 KB), `db_get` | The data equals the script output. |

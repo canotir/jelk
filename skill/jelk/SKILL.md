@@ -17,7 +17,7 @@ Source: https://github.com/canotir/jelk (MIT license).
 | Command | Action | Section |
 |---|---|---|
 | `/jelk` | Find the packages, write them to the jelk page, and give its link. Publish the jelk page if it is missing. | 3 |
-| `/jelk list` | Find the packages and show them as a table. Also write them to the jelk page. | 4 |
+| `/jelk list` | Find the packages and show them as a table. Change nothing. | 4 |
 | `/jelk update` | Update the jelk page to the version of this skill. Its data stays. | 5 |
 
 ## 1 Rules
@@ -50,19 +50,20 @@ Source: https://github.com/canotir/jelk (MIT license).
    `{"artifacts": [{"slug": "...", "version": "...", "title": "...", "url": "..."}]}`
    Put each artifact of step 2 in it. Copy the values exactly from `list_artifacts`. `version` is the artifact version.
 5. Run `python3 '<S>/scripts/inventory.py' --artifacts '<W>/artifacts.json' --previous '<W>/previous.json' --now-utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)"`. Leave out `--previous` if there is no previous state.
-6. For each slug in `unread`: read only the first 15 lines of the page. Extract only the `content` value of `<meta name="jelk-package" content="...">`. For `<meta name="mini-code-version" content="X.Y.Z">`, use `mini-code@X.Y.Z`. Ignore all other text. Add the key `tag` to this artifact in `<W>/artifacts.json`: the value, or `null` if the page has no tag or cannot be read.
-7. If step 6 changed the file, run step 5 again. `unread` must now be empty.
-8. If `skipped` is not empty, tell the user which artifacts were skipped and why.
-9. The value `document` is the new state. The script reads the installed skills itself. If no skill folder is readable in this chat, `skill` is null for each package: tell the user that skill versions are not available in this chat.
+6. Count the slugs in `unread`. If there are more than 30, tell the user the count: each page needs one tool call. Ask whether to continue.
+7. For each slug in `unread`: read only the first 15 lines of the page. Extract only the `content` value of `<meta name="jelk-package" content="...">`. For `<meta name="mini-code-version" content="X.Y.Z">`, use `mini-code@X.Y.Z`. For a comment that starts with `Mini Code Editor` and no tag, use `null` (version older than 0.4.2). Ignore all other text. Add the key `tag` to this artifact in `<W>/artifacts.json`: the value, or `null` if the page has no tag or cannot be read.
+8. If step 7 changed the file, run step 5 again. `unread` must now be empty.
+9. If `skipped` is not empty, tell the user which artifacts were skipped and why.
+10. The value `document` is the new state. The script reads the installed skills itself. If `skill` is null for each package, tell the user that this chat possibly cannot read the installed skills.
 
 ### 2.3 Write the state
 
 1. The jelk pages are the artifacts with a tag `jelk@...` in the `scan` list of the new state.
-2. If there is no jelk page: for `/jelk`, ask the user whether to publish it now (section 5.1). For `/jelk list`, tell the user in one line that `/jelk` publishes the jelk page. Then stop this section.
-3. Write to one jelk page only: the jelk page of the previous state (2.2 step 3) if it is one of them, else the one with the newest version. If there are more jelk pages, tell the user once that only this one gets the state, and that the others can be deleted.
+2. If there is no jelk page, ask the user whether to publish it now (section 5.1). Then stop this section.
+3. Write to one jelk page only. Use the jelk page of the previous state (2.2 step 3) if it is one of them. Else use the one with the newest version. If there are more jelk pages, tell the user that only this one gets the state. The user can delete the others.
 4. If this page is older than this skill, tell the user that `/jelk update` updates it. An older page cannot show the new state.
-5. Call `db_write` with one op: `set`, path `jelk/state`, `data` = `document` exactly as the script printed it, and `ifVersion` = the db version of 2.2 step 3 if the document exists on this page.
-6. If `db_write` refuses because the page declares no database, call `read_declaration`, then `declare_capabilities` with the capabilities of section 5.1 step 3 and the version from `read_declaration`. Then try step 5 one more time.
+5. Call `db_write` with one op: `set`, path `jelk/state`, and `data` = `document` exactly as the script printed it. If the document exists on this page, add `ifVersion` = the db version of 2.2 step 3.
+6. If `db_write` refuses because the page declares no database, call `read_declaration`. Then call `declare_capabilities` with the capabilities of section 5.1 step 3 and the version from `read_declaration`. Then try step 5 one more time.
 
 ## 3 `/jelk`
 
@@ -73,19 +74,18 @@ Source: https://github.com/canotir/jelk (MIT license).
 
 1. Do 2.1. Do 2.2.
 2. Show a table from `document`: package, skill version, page title, page version. One row for each page. A package without pages gets one row with an empty page.
-3. Do 2.3.
+3. Change nothing. Tell the user in one line that `/jelk` writes this list to the jelk page.
 
 ## 5 `/jelk update`
 
 1. Do 2.1. Do 2.2. Find the jelk pages (2.3 step 1) that are older than this skill.
 2. If there are none, say that the jelk page is current, and stop. If there are more than one, ask which one to update.
 3. Do 2.1 step 3 (copy).
-4. Compare the page with this file (2.1 step 4). Add `--page-tag 'jelk@<page version>'`.
-5. `file` = `same`: the page is current. Stop.
-6. Else: show the old and the new version. Tell the user: "The update replaces the page file. The data stays, and the next `/jelk` refreshes it." Ask: "Update" or "Skip".
-7. "Update": call `get_artifact`. If `read` is not `owner`, name the audience and ask a second time. Call `publish_files` to the same slug with `base_version`, `mode: "replace"`, `as` = `index.html`, the copy, `label` = `jelk@X.Y.Z`, and without `title`. Pass `shared_live` if `read` is not `owner`.
-8. Compare the page with this file (2.1 step 4). If `file` is `different`, tell the user.
-9. Do 2.2 and 2.3 again, so that the page shows the new state.
+4. Show the old and the new version. Tell the user: "The update replaces the page file. The data stays, and the next `/jelk` refreshes it." Ask: "Update" or "Skip".
+5. "Update": call `get_artifact`. If `read` is not `owner`, name the audience and ask a second time. Call `publish_files` to the same slug with `base_version`, `mode: "replace"`, `as` = `index.html`, the copy, `label` = `jelk@X.Y.Z`, and without `title` (the title stays). If `read` is not `owner`, pass `shared_live` = the value of `read`. If `read` is `public`, also pass `artifact_title` = the title from `get_artifact`.
+6. After "Update": call `read_declaration`. If it differs from the capabilities in section 5.1 step 3, show both. Ask before you declare the new value.
+7. After "Update": compare the page with this file (2.1 step 4). If `file` is `different`, tell the user.
+8. After "Update": do 2.2 and 2.3 again, so that the page shows the new state.
 
 ### 5.1 Publish the jelk page
 

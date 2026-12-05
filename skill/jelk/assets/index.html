@@ -23,8 +23,7 @@ LAYOUT: narrow column (max 880px), header, search, rows with a fold-out of pages
 :root{color-scheme:light dark;
 --bg:light-dark(#faf9f5,#1f1e1d);--panel:light-dark(#ffffff,#262624);--ink:light-dark(#141413,#f0eee6);
 --muted:light-dark(#6b6a63,#a6a49b);--line:light-dark(#e8e6dc,#3a3936);--soft:light-dark(#f3f1ea,#2c2b28);
---accent:light-dark(#c15f3c,#d97757);--ok:light-dark(#3f7d4e,#7fb98a);--warn:light-dark(#a1601b,#e0a35a);
---bad:light-dark(#b03a2e,#e57a6f)}
+--accent:light-dark(#c15f3c,#d97757)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
@@ -40,17 +39,11 @@ summary:focus-visible,.search:focus-visible,a:focus-visible{outline:2px solid va
 .list{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
 .row{padding:16px 18px;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
-.top{display:flex;gap:10px 16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
 .name{font-weight:600;font-size:16px}
-.name .mono{color:var(--muted);font-weight:400;margin-left:6px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tag{font-size:12px;padding:1px 8px;border-radius:6px;background:var(--soft);color:var(--muted);white-space:nowrap;
 display:inline-flex;align-items:center;gap:5px}
 .ico{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.copies .t{display:inline-flex;align-items:center;gap:8px}
-.status{font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
-.ok .dot{background:var(--ok)}.warn .dot{background:var(--warn)}.bad .dot{background:var(--bad)}
 details{margin-top:10px}
 summary{cursor:pointer;font-size:13px;color:var(--muted);list-style:none;display:inline-flex;align-items:center;gap:6px;
 min-height:32px;user-select:none}
@@ -61,7 +54,7 @@ details[open] summary::before{transform:rotate(45deg)}
 .copies{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--line);border-radius:10px;max-height:320px;overflow:auto}
 .copies li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 12px;border-top:1px solid var(--line);align-items:center}
 .copies li:first-child{border-top:0}
-.copies .t{overflow-wrap:anywhere}.copies .t a{color:inherit;text-decoration-color:var(--line);text-underline-offset:3px}
+.copies .t{display:inline-flex;align-items:center;gap:8px;overflow-wrap:anywhere}.copies .t a{color:inherit;text-decoration-color:var(--line);text-underline-offset:3px}
 .copies .t a:hover{text-decoration-color:currentColor}
 .copies .v{grid-column:1/-1;color:var(--muted)}
 .empty{padding:28px 20px;text-align:center;color:var(--muted)}
@@ -152,6 +145,8 @@ function render() {
   if (!state) {
     view.append(status === 'offline' ? empty('No data connection', 'Open this page in claude.ai.')
       : status === 'empty' ? empty('No data yet', 'Run /jelk in a chat to fill this page.')
+      : status === 'older' ? empty('Old data', 'The data comes from an older jelk. Run /jelk in a chat.')
+      : status === 'newer' ? empty('Newer data', 'Update this page: run /jelk update in a chat.')
       : empty('Loading', 'Connecting to the page database.'));
     return;
   }
@@ -172,7 +167,7 @@ function showMeta() {
   const meta = $('meta'); meta.replaceChildren();
   const when = str(state && state.updatedUtc);
   meta.append(el('span', { text: when ? 'Updated ' + when.replace('T', ' ').replace('Z', ' UTC') : 'Not updated yet' }));
-  if (all.length) meta.append(el('span', { text: `${all.length} packages, ${pages} pages` }));
+  if (all.length) meta.append(el('span', { text: `${all.length} ${all.length === 1 ? 'package' : 'packages'}, ${pages} ${pages === 1 ? 'page' : 'pages'}` }));
 }
 $('q').addEventListener('input', render);
 render();
@@ -192,7 +187,7 @@ render();
     clearTimeout(timer);
     const data = snap.exists ? snap.data() : null;
     if (data && data.schema === SUPPORTED_SCHEMA) { state = data; status = 'ready'; }
-    else { state = null; status = 'empty'; }
+    else { state = null; status = !data ? 'empty' : data.schema > SUPPORTED_SCHEMA ? 'newer' : 'older'; }
     showMeta(); render();
   }, () => { clearTimeout(timer); status = 'offline'; render(); });
 })();

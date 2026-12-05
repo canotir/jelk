@@ -14,7 +14,7 @@ The repository follows the jelk package layout 2 (`docs/package-layout.md`). Thi
   - `scripts/inventory.py`: builds the document `jelk/state` from the artifact list and the installed skills.
   - `scripts/page_check.py`: the shared page script of all jelk packages. Change it in all four repositories together.
 - `docs/package-layout.md`: the package layout of all jelk packages.
-- `docs/live-tests.md`: the results of the live tests of jelk 0.1 (history).
+- `docs/live-tests.md`: the results of the live tests (jelk 0.2 in section 0, jelk 0.1 in sections 1 to 6).
 - `docs/images/`: screenshots for the README (sample data).
 
 ## Hardware

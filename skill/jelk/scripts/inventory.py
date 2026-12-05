@@ -19,6 +19,7 @@ Output: {"document": {...}, "unread": [slugs], "skipped": [{"slug": ..., "reason
   add the tag, and run the script again.
 """
 import argparse
+import datetime
 import glob
 import json
 import os
@@ -27,7 +28,7 @@ import sys
 
 SCHEMA = 2
 TAG_RE = re.compile(r'^([a-z][a-z0-9-]{1,39})@((0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]{1,40})?)$')
-SLUG_RE = re.compile(r'^[0-9a-f-]{36}$')
+SLUG_RE = re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
 URL_PREFIX = 'https://claude.ai/'
 SKILL_LINE_RE = re.compile(r'^Jelk-package: (\S+)$')
 SKILL_HEAD_LINES = 30          # the tag line is directly below the top heading of SKILL.md
@@ -56,7 +57,8 @@ def previous_scan(path):
     if not isinstance(data, dict) or data.get('schema') != SCHEMA:
         return {}
     scan = {}
-    for e in data.get('scan', []):
+    entries = data.get('scan')
+    for e in entries if isinstance(entries, list) else []:
         if isinstance(e, dict) and isinstance(e.get('slug'), str) and isinstance(e.get('v'), str):
             tag = e.get('tag')
             scan[(e['slug'], e['v'])] = tag if isinstance(tag, str) and TAG_RE.match(tag) else None
@@ -93,14 +95,19 @@ def main():
     ap.add_argument('--now-utc', required=True)
     args = ap.parse_args()
 
-    if not re.match(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$', args.now_utc):
-        print(json.dumps({'error': '--now-utc must be YYYY-MM-DDTHH:MM:SSZ'}))
+    try:
+        datetime.datetime.strptime(args.now_utc, '%Y-%m-%dT%H:%M:%SZ')
+    except ValueError:
+        print(json.dumps({'error': '--now-utc must be a valid time YYYY-MM-DDTHH:MM:SSZ'}))
         return 1
     try:
-        items = load_json(args.artifacts).get('artifacts', [])
+        items = load_json(args.artifacts).get('artifacts')
         prev = previous_scan(args.previous)
     except (OSError, ValueError, AttributeError) as e:
         print(json.dumps({'error': 'cannot read the input: %s' % e}))
+        return 1
+    if not isinstance(items, list):
+        print(json.dumps({'error': 'the key "artifacts" must be a list'}))
         return 1
 
     packages, scan, unread, skipped = {}, [], [], []
@@ -109,7 +116,10 @@ def main():
         if not isinstance(slug, str) or not SLUG_RE.match(slug):
             skipped.append({'slug': text(slug, 60), 'reason': 'bad slug'})
             continue
-        v = text(a.get('version'), 80)
+        v = a.get('version')
+        if not isinstance(v, str) or not v or len(v) > 80:
+            skipped.append({'slug': slug, 'reason': 'bad artifact version'})
+            continue
         if 'tag' in a:
             tag = a['tag']
         elif (slug, v) in prev:

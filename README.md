@@ -19,13 +19,14 @@ Send this prompt to Claude in a chat on claude.ai. The chat must have a shell th
 ```text
 Install or update the Claude skill jelk from https://github.com/canotir/jelk.
 1. Find the newest release tag vX.Y.Z (no suffix) with git ls-remote. Clone this tag into a new, empty folder. Do not use a branch.
-2. Make the file jelk.skill: a ZIP file of the folder skill/jelk, with the folder jelk/ at the top level.
-3. Send me the file. Tell me the version and the files in it.
+2. Check that skill/jelk/SKILL.md exists and has the line "Jelk-package: jelk@X.Y.Z" with the version of the tag. If not, tell me and stop.
+3. Make the file jelk.skill: a ZIP file of the folder skill/jelk, with the folder jelk/ at the top level.
+4. Send me the file. Tell me the version and the files in it.
 ```
 
 Then do these steps:
 
-1. Save the skill from the file card. If the card cannot save skills, download the file and upload it in **Customize > Skills**.
+1. Save the skill from the file card. If the card cannot save skills, download the file and upload it in **Customize > Skills**. If the upload refuses the extension `.skill`, rename the file to `jelk.zip`.
 2. Type `/jelk`. jelk publishes the jelk page if it is missing, fills it with your packages and gives you its link.
 
 Read `CHANGELOG.md` before an update. A prompt cannot save a skill for you. You always save it yourself.
@@ -66,7 +67,7 @@ Screenshots of the jelk page, made with Chrome and sample data (not real artifac
 
 ## Tests
 
-No automated tests are in this repository. The live tests of jelk 0.1 are in `docs/live-tests.md`. The package checks of mini-spice and mini-ui run `scripts/page_check.py`.
+No automated tests are in this repository. The live tests are in `docs/live-tests.md` (section 0: jelk 0.2). The page render test of section 0 used a temporary script that is not in the repository. The package checks of mini-spice and mini-ui run `scripts/page_check.py`.
 
 ## License
 
